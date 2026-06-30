@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GraminAI - Rural Public Welfare Voice Assistant</title>
+  <meta name="description" content="Speak in your local dialect to find government schemes and file anonymous grievances. Highly accessible voice portal for rural India.">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function() {
+      const savedTheme = localStorage.getItem("theme");
+      if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+      }
+    })();
+  </script>
+  <!-- Fonts: Outfit for premium modern round readability -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./index.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              blue: {
+                50: '#f0f4f8',
+                100: '#dbe3ed',
+                500: '#1e3a8a',
+                600: '#1d4ed8',
+                700: '#1d40af',
+                800: '#1e3a8a',
+                900: '#172554',
+              },
+              green: {
+                50: '#ecfdf5',
+                100: '#d1fae5',
+                500: '#10b981',
+                600: '#059669',
+                700: '#047857',
+                800: '#065f46',
+                950: '#022c22',
+              },
+              orange: {
+                500: '#f97316',
+              }
+            }
+          },
+          animation: {
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'ping-slow': 'ping 2s cubic-bezier(0, 0, 0.2, 1) infinite',
+            'wave-grow': 'waveGrow 1.2s ease-in-out infinite',
+          },
+          keyframes: {
+            waveGrow: {
+              '0%, 100%': { transform: 'scaleY(0.3)' },
+              '50%': { transform: 'scaleY(1)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-50 font-sans custom-scrollbar select-none">
+  
+  <!-- Navigation Header -->
+  <header class="sticky top-0 z-50 bg-brand-blue-900 text-white shadow-md px-4 py-3 flex items-center justify-between border-b border-brand-blue-800">
+    <div class="flex items-center space-x-2">
+      <!-- Voice wave logo icon -->
+      <div class="bg-emerald-500 p-2 rounded-xl flex items-center justify-center shadow-inner">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+        </svg>
+      </div>
+      <span class="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-white to-emerald-300 bg-clip-text text-transparent" id="logo-text">GraminAI</span>
+    </div>
+
+    <!-- Theme Toggle and Language Selector -->
+    <div class="flex items-center space-x-3">
+      <!-- User Profile Auth Button -->
+      <div class="relative" id="auth-header-container">
+        <button id="auth-modal-btn" class="flex items-center space-x-2 bg-emerald-500 hover:bg-emerald-400 text-white font-semibold py-2 px-3.5 rounded-xl transition-all duration-200 focus:ring-4 focus:ring-emerald-300/50 cursor-pointer" aria-label="Sign In">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 01-3-3h3a3 3 0 013 3v1" />
+          </svg>
+          <span data-key="btn-signin-nav">Sign In</span>
+        </button>
+      </div>
+
+      <!-- Theme Toggle Button -->
+      <button id="theme-toggle" class="flex items-center justify-center p-2.5 rounded-xl bg-brand-blue-800/80 hover:bg-brand-blue-700 text-white border border-brand-blue-700/60 transition-all duration-200 focus:ring-4 focus:ring-emerald-500/50" aria-label="Toggle Theme">
+        <!-- Sun Icon (visible in dark mode) -->
+        <svg id="theme-toggle-sun" class="hidden h-5 w-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 9H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z" />
+        </svg>
+        <!-- Moon Icon (visible in light mode) -->
+        <svg id="theme-toggle-moon" class="h-5 w-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        </svg>
+      </button>
+
+      <!-- Language Selector Dropdown -->
+      <div class="relative">
+        <button id="language-btn" class="flex items-center space-x-2 bg-brand-blue-800/80 hover:bg-brand-blue-700 text-white font-semibold py-2 px-3.5 rounded-xl border border-brand-blue-700/60 transition-all duration-200 focus:ring-4 focus:ring-emerald-500/50" aria-label="Select Language">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5c-.3 1.897-1.129 4.316-2.5 6.5" />
+          </svg>
+          <span id="current-language-label">English</span>
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <!-- Language Popover Dropdown menu -->
+        <div id="language-dropdown" class="hidden absolute right-0 mt-2 w-48 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-100 dark:border-slate-800 overflow-hidden z-50 transition-all duration-150 transform scale-95 origin-top-right">
+          <div class="py-1">
+            <button data-lang="en" class="w-full text-left px-4 py-3 text-slate-800 dark:text-slate-200 font-semibold hover:bg-brand-blue-50 dark:hover:bg-slate-800 hover:text-brand-blue-700 dark:hover:text-emerald-400 flex items-center justify-between transition-colors">
+              <span>English</span>
+              <span class="text-xs bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 px-1.5 py-0.5 rounded">EN</span>
+            </button>
+            <button data-lang="hi" class="w-full text-left px-4 py-3 text-slate-800 dark:text-slate-200 font-semibold hover:bg-brand-blue-50 dark:hover:bg-slate-800 hover:text-brand-blue-700 dark:hover:text-emerald-400 flex items-center justify-between transition-colors border-t border-slate-50 dark:border-slate-800">
+              <span>हिन्दी (Hindi)</span>
+              <span class="text-xs bg-orange-100 dark:bg-orange-950/40 text-orange-700 dark:text-orange-400 px-1.5 py-0.5 rounded font-bold">HI</span>
+            </button>
+            <button data-lang="khr" class="w-full text-left px-4 py-3 text-slate-800 dark:text-slate-200 font-semibold hover:bg-brand-blue-50 dark:hover:bg-slate-800 hover:text-brand-blue-700 dark:hover:text-emerald-400 flex items-center justify-between transition-colors border-t border-slate-50 dark:border-slate-800">
+              <span>खोरठा (Khortha)</span>
+              <span class="text-xs bg-blue-100 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 px-1.5 py-0.5 rounded font-bold">KHR</span>
+            </button>
+            <button data-lang="sat" class="w-full text-left px-4 py-3 text-slate-800 dark:text-slate-200 font-semibold hover:bg-brand-blue-50 dark:hover:bg-slate-800 hover:text-brand-blue-700 dark:hover:text-emerald-400 flex items-center justify-between transition-colors border-t border-slate-50 dark:border-slate-800">
+              <span>ᱥᱟᱱᱛᱟᱲᱤ (Santhali)</span>
+              <span class="text-xs bg-green-100 dark:bg-emerald-950/40 text-green-700 dark:text-emerald-400 px-1.5 py-0.5 rounded font-bold">SAT</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Bar (Toggled on Mobile) -->
+  <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-850 px-6 py-2 flex items-center justify-around z-40 shadow-[0_-4px_12px_rgba(0,0,0,0.05)] dark:shadow-[0_-4px_12px_rgba(0,0,0,0.2)]">
+    <button id="nav-btn-home" class="flex flex-col items-center justify-center text-brand-blue-800 dark:text-emerald-400 font-bold transition-all" aria-label="Voice Assistant Section">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+      </svg>
+      <span class="text-xs mt-1" id="nav-lbl-home">Speak</span>
+    </button>
+    <button id="nav-btn-profile" class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 font-medium hover:text-brand-blue-700 dark:hover:text-emerald-400 transition-all" aria-label="Profile Demographics">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+      </svg>
+      <span class="text-xs mt-1" id="nav-lbl-profile">My Details</span>
+    </button>
+    <button id="nav-btn-complaint" class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 font-medium hover:text-brand-blue-700 dark:hover:text-emerald-400 transition-all" aria-label="Grievance Redressal">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+      </svg>
+      <span class="text-xs mt-1" id="nav-lbl-complaint">Complaint</span>
+    </button>
+  </div>
+
+  <!-- Main Layout Grid -->
+  <main class="max-w-6xl mx-auto p-4 pb-24 md:pb-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+
+    <!-- Column 1 & 2: Voice Assistant & Matched Schemes Feed (Desktop span 2) -->
+    <div id="section-home-panel" class="md:col-span-2 space-y-6">
+
+      <!-- Hero Section / Core Voice Assistant -->
+      <section class="bg-gradient-to-br from-brand-blue-900 to-brand-blue-800 dark:from-slate-900 dark:to-slate-950 text-white rounded-3xl p-6 shadow-xl border border-brand-blue-700/50 dark:border-slate-800 relative overflow-hidden flex flex-col items-center text-center">
+        <!-- Background accents -->
+        <div class="absolute -right-16 -top-16 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl"></div>
+        <div class="absolute -left-16 -bottom-16 w-48 h-48 bg-brand-blue-500/30 rounded-full blur-3xl"></div>
+
+        <h1 class="text-3xl font-extrabold tracking-tight mb-2" id="hero-title">Your Government Scheme Assistant</h1>
+        <p class="text-slate-300 text-base max-w-md mb-8 font-medium" id="hero-subtitle">Find welfare benefits, pension details, and report corruption instantly.</p>
+
+        <!-- Push-to-Talk Microphone Button Area -->
+        <div class="relative z-10 flex flex-col items-center mb-6">
+          <button id="mic-button" class="w-32 h-32 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white flex items-center justify-center shadow-[0_12px_24px_-4px_rgba(16,185,129,0.4)] transition-all duration-300 transform active:scale-95 focus:outline-none focus:ring-4 focus:ring-emerald-300 cursor-pointer" aria-label="Start Speak">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-white drop-shadow-md" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+            </svg>
+          </button>
+          
+          <!-- Wave / Audio Visualizer (Hidden by default, activated during recording) -->
+          <div id="audio-visualizer" class="hidden flex items-end justify-center space-x-1.5 h-10 mt-6 transition-all duration-300 w-full max-w-[200px]">
+            <div class="w-1.5 bg-emerald-400 rounded-full animate-wave-grow" style="animation-delay: 0.1s; height: 30%"></div>
+            <div class="w-1.5 bg-emerald-400 rounded-full animate-wave-grow" style="animation-delay: 0.25s; height: 60%"></div>
+            <div class="w-1.5 bg-emerald-400 rounded-full animate-wave-grow" style="animation-delay: 0.15s; height: 100%"></div>
+            <div class="w-1.5 bg-emerald-400 rounded-full animate-wave-grow" style="animation-delay: 0.35s; height: 75%"></div>
+            <div class="w-1.5 bg-emerald-400 rounded-full animate-wave-grow" style="animation-delay: 0.2s; height: 40%"></div>
+            <div class="w-1.5 bg-emerald-400 rounded-full animate-wave-grow" style="animation-delay: 0.3s; height: 90%"></div>
+            <div class="w-1.5 bg-emerald-400 rounded-full animate-wave-grow" style="animation-delay: 0.45s; height: 50%"></div>
+          </div>
+        </div>
+
+        <p id="helper-text" class="text-emerald-300 font-semibold text-lg animate-pulse-slow">Tap the microphone to speak your question in your local dialect.</p>
+        
+        <!-- Processing State (Skeleton Loader, Hidden by default) -->
+        <div id="loading-skeleton" class="hidden w-full max-w-md mt-6 bg-brand-blue-800/50 border border-brand-blue-700/50 rounded-2xl p-4 text-left transition-all duration-300">
+          <div class="flex items-center space-x-3 mb-3">
+            <svg class="animate-spin h-5 w-5 text-emerald-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <span class="font-bold text-slate-100" id="processing-lbl">Searching verified government schemes...</span>
+          </div>
+          <!-- Skelton line bars -->
+          <div class="space-y-2">
+            <div class="h-4 bg-brand-blue-700/60 rounded w-3/4 animate-pulse"></div>
+            <div class="h-3 bg-brand-blue-700/40 rounded w-5/6 animate-pulse"></div>
+            <div class="h-3 bg-brand-blue-700/40 rounded w-2/3 animate-pulse"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Matched Schemes & Actionable Output Section -->
+      <section class="space-y-4">
+        <div class="flex items-center justify-between px-2">
+          <h2 class="text-2xl font-bold text-slate-800 dark:text-slate-100 flex items-center space-x-2" id="matched-schemes-title">
+            <span class="w-2.5 h-6 bg-emerald-500 rounded-full inline-block"></span>
+            <span>Matched Welfare Benefits</span>
+          </h2>
+          <span class="text-xs bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-400 px-3 py-1 rounded-full font-bold shadow-sm border dark:border-emerald-900/40" id="schemes-count-badge">3 Schemes Found</span>
+        </div>
+
+        <!-- Dynamic Feed Feed Container -->
+        <div id="schemes-feed" class="space-y-4 transition-all duration-300">
+          
+          <!-- Sample Scheme Card 1 --><div class="bg-white dark:bg-slate-900/60 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm border border-slate-200/80 hover:shadow-md transition-shadow relative overflow-hidden dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" data-state="Jharkhand" data-income="0-100000" data-occupation="agriculture" data-min-age="18" data-max-age="120">
+            <div class="flex items-start justify-between mb-4">
+              <div class="flex items-center space-x-3">
+                <div class="p-2.5 bg-emerald-50 rounded-2xl text-emerald-600">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                  </svg>
+                </div>
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 px-2.5 py-0.5 rounded-full" data-key="badge-farmer">Farming Assistance</span>
+                  <h3 class="text-xl font-extrabold text-slate-800 dark:text-slate-100 mt-1">PM-KISAN Samman Nidhi</h3>
+                </div>
+              </div>
+              <span class="text-lg font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 px-3 py-1 rounded-2xl border border-emerald-100 dark:border-emerald-900/50">&#8377; 6,000 / Yr</span>
+            </div>
+            <!-- Collapsible Details Wrap -->
+            <div class="scheme-details hidden transition-all duration-300">
+
+            <p class="text-slate-500 dark:text-slate-400 mb-5 font-medium text-sm" data-key="pmkisan-desc">Direct income support of ₹6,000 per year in three equal installments to small farmer families.</p>
+
+            <hr class="border-slate-100 dark:border-slate-800 mb-4">
+
+            <!-- 3-Step Actionable Tracker -->
+            <div class="space-y-3">
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 dark:bg-slate-800 border-2 border-brand-blue-500 dark:border-emerald-500 text-brand-blue-800 dark:text-emerald-400 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">1</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-200" data-key="pmkisan-step1-t">Check Aadhaar Linking</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-key="pmkisan-step1-d">Verify that your Aadhaar number is correctly linked to your bank account.</p>
+                </div>
+              </div>
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 dark:bg-slate-800 border-2 border-brand-blue-500 dark:border-emerald-500 text-brand-blue-800 dark:text-emerald-400 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">2</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-200" data-key="pmkisan-step2-t">Visit Local CSC Center</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-key="pmkisan-step2-d">Take your land papers, bank passbook, and Aadhaar card to the nearest Pragya Kendra (CSC).</p>
+                </div>
+              </div>
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 dark:bg-slate-800 border-2 border-brand-blue-500 dark:border-emerald-500 text-brand-blue-800 dark:text-emerald-400 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">3</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-200" data-key="pmkisan-step3-t">Verify Bank Account Details</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-key="pmkisan-step3-d">Ensure name spelling in bank passbook matches exactly with Aadhaar card data.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Apply Online Button / Official Portal Link -->
+            <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-400 dark:text-slate-500">Official Portal</span>
+              <a href="https://pmkisan.gov.in" target="_blank" rel="noopener" class="inline-flex items-center space-x-1.5 text-xs font-extrabold text-brand-blue-800 hover:text-brand-blue-900 bg-brand-blue-50 hover:bg-brand-blue-100 px-3.5 py-2 rounded-xl border border-brand-blue-100/50 transition-colors">
+                <span>Apply Online</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+            </div>
+                      </div>
+            <!-- Toggle Details Button -->
+            <button class="toggle-details-btn mt-4 w-full flex items-center justify-center space-x-1 py-2.5 text-xs font-bold text-brand-blue-800 dark:text-emerald-400 bg-slate-50 dark:bg-slate-800/40 rounded-xl hover:bg-brand-blue-100/50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+              <span data-key="btn-view-details">View Details</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transform transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+</div>
+
+          <!-- Sample Scheme Card 2 --><div class="bg-white dark:bg-slate-900/60 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm border border-slate-200/80 hover:shadow-md transition-shadow relative overflow-hidden dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" data-state="Bihar" data-income="0-100000" data-occupation="laborer" data-min-age="18" data-max-age="120">
+            <div class="flex items-start justify-between mb-4">
+              <div class="flex items-center space-x-3">
+                <div class="p-2.5 bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 rounded-2xl">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                  </svg>
+                </div>
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 px-2.5 py-0.5 rounded-full" data-key="badge-housing">Housing Assistance</span>
+                  <h3 class="text-xl font-extrabold text-slate-800 dark:text-slate-100 mt-1">PM Awas Yojana (Gramin)</h3>
+                </div>
+              </div>
+              <span class="text-lg font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 px-3 py-1 rounded-2xl border border-amber-100 dark:border-amber-900/50">&#8377; 1.2 Lakhs</span>
+            </div>
+            <!-- Collapsible Details Wrap -->
+            <div class="scheme-details hidden transition-all duration-300">
+
+            <p class="text-slate-500 dark:text-slate-400 mb-5 font-medium text-sm" data-key="pmay-desc">Financial assistance to rural households below poverty line for building safe, permanent pucca houses.</p>
+
+            <hr class="border-slate-100 dark:border-slate-800 mb-4">
+
+            <!-- 3-Step Actionable Tracker -->
+            <div class="space-y-3">
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 dark:bg-slate-800 border-2 border-brand-blue-500 dark:border-emerald-500 text-brand-blue-800 dark:text-emerald-400 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">1</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-200" data-key="pmay-step1-t">Check Gram Sabha SECC List</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-key="pmay-step1-d">Verify if your family name exists in the SECC-2011 housing deprivation list.</p>
+                </div>
+              </div>
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 dark:bg-slate-800 border-2 border-brand-blue-500 dark:border-emerald-500 text-brand-blue-800 dark:text-emerald-400 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">2</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-200" data-key="pmay-step2-t">Provide Land Ownership Documents</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-key="pmay-step2-d">Submit ownership record or certificate of land allotment in your local village council office.</p>
+                </div>
+              </div>
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 dark:bg-slate-800 border-2 border-brand-blue-500 dark:border-emerald-500 text-brand-blue-800 dark:text-emerald-400 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">3</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-200" data-key="pmay-step3-t">Verify Aadhaar Consents</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-key="pmay-step3-d">Provide written consent to use Aadhaar for seeding beneficiary verification records.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Apply Online Button / Official Portal Link -->
+            <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-400 dark:text-slate-500">Official Portal</span>
+              <a href="https://pmayg.nic.in" target="_blank" rel="noopener" class="inline-flex items-center space-x-1.5 text-xs font-extrabold text-brand-blue-800 hover:text-brand-blue-900 bg-brand-blue-50 hover:bg-brand-blue-100 px-3.5 py-2 rounded-xl border border-brand-blue-100/50 transition-colors">
+                <span>Apply Online</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+            </div>
+                      </div>
+            <!-- Toggle Details Button -->
+            <button class="toggle-details-btn mt-4 w-full flex items-center justify-center space-x-1 py-2.5 text-xs font-bold text-brand-blue-800 dark:text-emerald-400 bg-slate-50 dark:bg-slate-800/40 rounded-xl hover:bg-brand-blue-100/50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+              <span data-key="btn-view-details">View Details</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transform transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+</div>
+
+          <!-- Sample Scheme Card 3 --><div class="bg-white dark:bg-slate-900/60 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm border border-slate-200/80 hover:shadow-md transition-shadow relative overflow-hidden dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" data-state="Jharkhand" data-income="0-100000" data-occupation="elderly" data-min-age="60" data-max-age="120">
+            <div class="flex items-start justify-between mb-4">
+              <div class="flex items-center space-x-3">
+                <div class="p-2.5 bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 rounded-2xl">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8.25v-1.5m0 1.5c-1.355 0-2.518-1.04-2.53-2.418v-.082c-.012-1.378 1.15-2.5 2.53-2.5h.04c1.38 0 2.542 1.122 2.53 2.5v.082c-.012 1.378-1.175 2.418-2.53 2.418zM21 12c0 1.66-3.582 3-8 3s-8-1.34-8-3M3 20v-3a1 1 0 011-1h16a1 1 0 011 1v3" />
+                  </svg>
+                </div>
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/30 px-2.5 py-0.5 rounded-full" data-key="badge-pension">Pension Support</span>
+                  <h3 class="text-xl font-extrabold text-slate-800 dark:text-slate-100 mt-1">Indira Gandhi National Old Age Pension</h3>
+                </div>
+              </div>
+              <span class="text-lg font-bold text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/30 px-3 py-1 rounded-2xl border border-blue-100 dark:border-blue-900/50">&#8377; 1,000 / Mo</span>
+            </div>
+            <!-- Collapsible Details Wrap -->
+            <div class="scheme-details hidden transition-all duration-300">
+
+            <p class="text-slate-500 dark:text-slate-400 mb-5 font-medium text-sm" data-key="ignoap-desc">Monthly pension for senior citizens aged 60+ belonging to households living below poverty line.</p>
+
+            <hr class="border-slate-100 dark:border-slate-800 mb-4">
+
+            <!-- 3-Step Actionable Tracker -->
+            <div class="space-y-3">
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 dark:bg-slate-800 border-2 border-brand-blue-500 dark:border-emerald-500 text-brand-blue-800 dark:text-emerald-400 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">1</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-200" data-key="ignoap-step1-t">Submit Age Verification</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-key="ignoap-step1-d">Verify age exceeds 60 using Aadhaar, school certificates, or voter list index.</p>
+                </div>
+              </div>
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 dark:bg-slate-800 border-2 border-brand-blue-500 dark:border-emerald-500 text-brand-blue-800 dark:text-emerald-400 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">2</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-200" data-key="ignoap-step2-t">Obtain BPL Card Copy</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-key="ignoap-step2-d">Get a certified copy of the Ration Card containing BPL status from Panchayat secretary.</p>
+                </div>
+              </div>
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 dark:bg-slate-800 border-2 border-brand-blue-500 dark:border-emerald-500 text-brand-blue-800 dark:text-emerald-400 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">3</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-200" data-key="ignoap-step3-t">Open DBT Enabled Bank Account</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-key="ignoap-step3-d">Open account in local post office or commercial bank with active DBT/Aadhaar seeding.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Apply Online Button / Official Portal Link -->
+            <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-400 dark:text-slate-500">Official Portal</span>
+              <a href="https://nsap.nic.in" target="_blank" rel="noopener" class="inline-flex items-center space-x-1.5 text-xs font-extrabold text-brand-blue-800 hover:text-brand-blue-900 bg-brand-blue-50 hover:bg-brand-blue-100 px-3.5 py-2 rounded-xl border border-brand-blue-100/50 transition-colors">
+                <span>Apply Online</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+            </div>
+                      </div>
+            <!-- Toggle Details Button -->
+            <button class="toggle-details-btn mt-4 w-full flex items-center justify-center space-x-1 py-2.5 text-xs font-bold text-brand-blue-800 dark:text-emerald-400 bg-slate-50 dark:bg-slate-800/40 rounded-xl hover:bg-brand-blue-100/50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+              <span data-key="btn-view-details">View Details</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transform transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+</div>
+
+          <!-- Jharkhand Scheme 1: Mukhyamantri Maiya Samman Yojana --><div class="bg-white dark:bg-slate-900/60 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm border border-slate-200/80 hover:shadow-md transition-shadow relative overflow-hidden dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" data-state="Jharkhand" data-income="0-100000" data-occupation="female" data-min-age="18" data-max-age="50">
+            <div class="flex items-start justify-between mb-4">
+              <div class="flex items-center space-x-3">
+                <div class="p-2.5 bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 rounded-2xl">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                </div>
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 px-2.5 py-0.5 rounded-full" data-key="badge-female-welfare">Women Empowerment</span>
+                  <h3 class="text-xl font-extrabold text-slate-800 dark:text-slate-100 mt-1" data-key="jmmsy-title">Mukhyamantri Maiya Samman Yojana</h3>
+                </div>
+              </div>
+              <span class="text-lg font-bold text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 px-3 py-1 rounded-2xl border border-rose-100 dark:border-rose-900/50">&#8377; 30,000 / Yr</span>
+            </div>
+            <!-- Collapsible Details Wrap -->
+            <div class="scheme-details hidden transition-all duration-300">
+
+            <p class="text-slate-500 dark:text-slate-400 mb-5 font-medium text-sm" data-key="jmmsy-desc">Monthly financial assistance of ₹2,500 to women aged 18-50 years in Jharkhand for socio-economic self-reliance.</p>
+
+            <hr class="border-slate-100 dark:border-slate-800 mb-4">
+
+            <!-- 3-Step Actionable Tracker -->
+            <div class="space-y-3">
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 dark:bg-slate-800 border-2 border-brand-blue-500 dark:border-emerald-500 text-brand-blue-800 dark:text-emerald-400 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">1</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-200" data-key="jmmsy-step1-t">Fill Application Form</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-key="jmmsy-step1-d">Obtain application form free of cost from local Panchayat Office, Ward Office, or Pragya Kendra (CSC).</p>
+                </div>
+              </div>
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 dark:bg-slate-800 border-2 border-brand-blue-500 dark:border-emerald-500 text-brand-blue-800 dark:text-emerald-400 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">2</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-200" data-key="jmmsy-step2-t">Attach Documents</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-key="jmmsy-step2-d">Attach photocopy of Aadhaar Card, Ration Card (green/yellow), Bank Passbook copy, and passport photo.</p>
+                </div>
+              </div>
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 dark:bg-slate-800 border-2 border-brand-blue-500 dark:border-emerald-500 text-brand-blue-800 dark:text-emerald-400 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">3</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-200" data-key="jmmsy-step3-t">Submit and Get Receipt</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-key="jmmsy-step3-d">Submit the complete form to the Camp Officer or local Panchayat Secretary, and obtain a print receipt.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Apply Online Button / Official Portal Link -->
+            <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-400 dark:text-slate-500">Official Portal</span>
+              <a href="https://mmsy.jharkhand.gov.in" target="_blank" rel="noopener" class="inline-flex items-center space-x-1.5 text-xs font-extrabold text-brand-blue-800 hover:text-brand-blue-900 bg-brand-blue-50 hover:bg-brand-blue-100 px-3.5 py-2 rounded-xl border border-brand-blue-100/50 transition-colors">
+                <span>Apply Online</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+            </div>
+                      </div>
+            <!-- Toggle Details Button -->
+            <button class="toggle-details-btn mt-4 w-full flex items-center justify-center space-x-1 py-2.5 text-xs font-bold text-brand-blue-800 dark:text-emerald-400 bg-slate-50 dark:bg-slate-800/40 rounded-xl hover:bg-brand-blue-100/50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+              <span data-key="btn-view-details">View Details</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transform transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+</div>
+
+          <!-- Jharkhand Scheme 2: Savitribai Phule Kishori Samriddhi Yojana --><div class="bg-white dark:bg-slate-900/60 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm border border-slate-200/80 hover:shadow-md transition-shadow relative overflow-hidden dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" data-state="Jharkhand" data-income="0-100000" data-occupation="female" data-min-age="10" data-max-age="19">
+            <div class="flex items-start justify-between mb-4">
+              <div class="flex items-center space-x-3">
+                <div class="p-2.5 bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 rounded-2xl">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                  </svg>
+                </div>
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 px-2.5 py-0.5 rounded-full" data-key="badge-female-welfare">Girl Education Support</span>
+                  <h3 class="text-xl font-extrabold text-slate-800 dark:text-slate-100 mt-1" data-key="spksy-title">Savitribai Phule Kishori Samriddhi Yojana</h3>
+                </div>
+              </div>
+              <span class="text-lg font-bold text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 px-3 py-1 rounded-2xl border border-rose-100 dark:border-rose-900/50">&#8377; 40,000 Total</span>
+            </div>
+            <!-- Collapsible Details Wrap -->
+            <div class="scheme-details hidden transition-all duration-300">
+
+            <p class="text-slate-500 dark:text-slate-400 mb-5 font-medium text-sm" data-key="spksy-desc">Financial assistance to adolescent girls of Jharkhand for education support, distributed progressively from Class 8 to 12.</p>
+
+            <hr class="border-slate-100 dark:border-slate-800 mb-4">
+
+            <!-- 3-Step Actionable Tracker -->
+            <div class="space-y-3">
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 dark:bg-slate-800 border-2 border-brand-blue-500 dark:border-emerald-500 text-brand-blue-800 dark:text-emerald-400 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">1</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-200" data-key="spksy-step1-t">Check Class-Wise Eligibility</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-key="spksy-step1-d">Verify eligibility: Class 8/9 get ₹2,500, Class 10/11/12 get ₹5,000, and age 18-19 gets ₹20,000 lump sum.</p>
+                </div>
+              </div>
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 dark:bg-slate-800 border-2 border-brand-blue-500 dark:border-emerald-500 text-brand-blue-800 dark:text-emerald-400 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">2</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-200" data-key="spksy-step2-t">Get Institutional Certificate</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-key="spksy-step2-d">Obtain certificate of enrollment/active study signed by your school Principal or headmaster.</p>
+                </div>
+              </div>
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 dark:bg-slate-800 border-2 border-brand-blue-500 dark:border-emerald-500 text-brand-blue-800 dark:text-emerald-400 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">3</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-200" data-key="spksy-step3-t">Submit at Anganwadi or BDO</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-key="spksy-step3-d">Submit the application form with bank details, Aadhaar, and certificate to the local Anganwadi worker or Block office.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Apply Online Button / Official Portal Link -->
+            <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-400 dark:text-slate-500">Official Portal</span>
+              <a href="https://jharsewa.jharkhand.gov.in" target="_blank" rel="noopener" class="inline-flex items-center space-x-1.5 text-xs font-extrabold text-brand-blue-800 hover:text-brand-blue-900 bg-brand-blue-50 hover:bg-brand-blue-100 px-3.5 py-2 rounded-xl border border-brand-blue-100/50 transition-colors">
+                <span>Apply Online</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+            </div>
+                      </div>
+            <!-- Toggle Details Button -->
+            <button class="toggle-details-btn mt-4 w-full flex items-center justify-center space-x-1 py-2.5 text-xs font-bold text-brand-blue-800 dark:text-emerald-400 bg-slate-50 dark:bg-slate-800/40 rounded-xl hover:bg-brand-blue-100/50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+              <span data-key="btn-view-details">View Details</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transform transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+</div>
+
+          <!-- New Scheme Card 6: Guruji Student Credit Card (GSCC) --><div class="bg-white dark:bg-slate-900/60 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm border border-slate-200/80 hover:shadow-md transition-shadow relative overflow-hidden dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" data-state="Jharkhand" data-income="All" data-occupation="unemployed" data-min-age="18" data-max-age="35">
+            <div class="flex items-start justify-between mb-4">
+              <div class="flex items-center space-x-3">
+                <div class="p-2.5 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 rounded-2xl">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" />
+                  </svg>
+                </div>
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 px-2.5 py-0.5 rounded-full" data-key="badge-education">Education Support</span>
+                  <h3 class="text-xl font-extrabold text-slate-800 dark:text-slate-100 mt-1" data-key="gscc-title">Guruji Student Credit Card Scheme (GSCC)</h3>
+                </div>
+              </div>
+              <span class="text-lg font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 px-3 py-1 rounded-2xl border border-emerald-100 dark:border-emerald-900/50">&#8377; 15 Lakhs Max</span>
+            </div>
+            <!-- Collapsible Details Wrap -->
+            <div class="scheme-details hidden transition-all duration-300">
+
+            <p class="text-slate-500 dark:text-slate-400 mb-5 font-medium text-sm" data-key="gscc-desc">Institutional loan access up to ₹15 Lakhs at a highly subsidized simple interest rate of 4% per annum for professional, medical, legal, and engineering courses.</p>
+
+            <hr class="border-slate-100 dark:border-slate-800 mb-4">
+
+            <!-- 3-Step Actionable Tracker -->
+            <div class="space-y-3">
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 dark:bg-slate-800 border-2 border-brand-blue-500 dark:border-emerald-500 text-brand-blue-800 dark:text-emerald-400 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">1</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-200" data-key="gscc-step1-t">Online Registration</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-key="gscc-step1-d">Register and apply online through the automated state credit framework portal.</p>
+                </div>
+              </div>
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 dark:bg-slate-800 border-2 border-brand-blue-500 dark:border-emerald-500 text-brand-blue-800 dark:text-emerald-400 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">2</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-200" data-key="gscc-step2-t">Institutional Verification</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-key="gscc-step2-d">Upload admission proof, official fee structure, and academic marksheets.</p>
+                </div>
+              </div>
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 dark:bg-slate-800 border-2 border-brand-blue-500 dark:border-emerald-500 text-brand-blue-800 dark:text-emerald-400 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">3</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-200" data-key="gscc-step3-t">Loan Approval</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-key="gscc-step3-d">Complete bank process for interest-subvention loan with zero collateral requirements.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Apply Online Button / Official Portal Link -->
+            <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-400 dark:text-slate-500">Official Portal</span>
+              <a href="https://gscc.jharkhand.gov.in" target="_blank" rel="noopener" class="inline-flex items-center space-x-1.5 text-xs font-extrabold text-brand-blue-800 hover:text-brand-blue-900 bg-brand-blue-50 hover:bg-brand-blue-100 px-3.5 py-2 rounded-xl border border-brand-blue-100/50 transition-colors">
+                <span>Apply Online</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+            </div>
+                      </div>
+            <!-- Toggle Details Button -->
+            <button class="toggle-details-btn mt-4 w-full flex items-center justify-center space-x-1 py-2.5 text-xs font-bold text-brand-blue-800 dark:text-emerald-400 bg-slate-50 dark:bg-slate-800/40 rounded-xl hover:bg-brand-blue-100/50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+              <span data-key="btn-view-details">View Details</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transform transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+</div>
+
+          <!-- New Scheme Card 7: Abua Awas Yojana (AAY) --><div class="bg-white dark:bg-slate-900/60 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm border border-slate-200/80 hover:shadow-md transition-shadow relative overflow-hidden dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" data-state="Jharkhand" data-income="0-100000" data-occupation="laborer" data-min-age="18" data-max-age="120">
+            <div class="flex items-start justify-between mb-4">
+              <div class="flex items-center space-x-3">
+                <div class="p-2.5 bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 rounded-2xl">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                  </svg>
+                </div>
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 px-2.5 py-0.5 rounded-full" data-key="badge-housing-state">State Housing Support</span>
+                  <h3 class="text-xl font-extrabold text-slate-800 dark:text-slate-100 mt-1" data-key="aay-title">Abua Awas Yojana (AAY)</h3>
+                </div>
+              </div>
+              <span class="text-lg font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 px-3 py-1 rounded-2xl border border-amber-100 dark:border-amber-900/50">&#8377; 2.0 Lakhs</span>
+            </div>
+            <!-- Collapsible Details Wrap -->
+            <div class="scheme-details hidden transition-all duration-300">
+
+            <p class="text-slate-500 dark:text-slate-400 mb-5 font-medium text-sm" data-key="aay-desc">Financial assistance of ₹2 Lakhs in four phases to build a 3-room permanent pucca house with kitchen for families omitted from central housing lists.</p>
+
+            <hr class="border-slate-100 dark:border-slate-800 mb-4">
+
+            <!-- 3-Step Actionable Tracker -->
+            <div class="space-y-3">
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 dark:bg-slate-800 border-2 border-brand-blue-500 dark:border-emerald-500 text-brand-blue-800 dark:text-emerald-400 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">1</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-200" data-key="aay-step1-t">Submit Application</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-key="aay-step1-d">Apply at Block offices or specialized community camps (Aapke Dwar camps).</p>
+                </div>
+              </div>
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 dark:bg-slate-800 border-2 border-brand-blue-500 dark:border-emerald-500 text-brand-blue-800 dark:text-emerald-400 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">2</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-200" data-key="aay-step2-t">Gram Sabha Verification</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-key="aay-step2-d">Gram Sabhas conduct mandatory structural verification of current kutcha/dilapidated shelter.</p>
+                </div>
+              </div>
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 dark:bg-slate-800 border-2 border-brand-blue-500 dark:border-emerald-500 text-brand-blue-800 dark:text-emerald-400 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">3</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-200" data-key="aay-step3-t">DBT Installments</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-key="aay-step3-d">Funding released in four structured phases directly to Aadhaar-seeded bank account.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Apply Online Button / Official Portal Link -->
+            <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-400 dark:text-slate-500">Official Portal</span>
+              <a href="https://abuaawas.jharkhand.gov.in" target="_blank" rel="noopener" class="inline-flex items-center space-x-1.5 text-xs font-extrabold text-brand-blue-800 hover:text-brand-blue-900 bg-brand-blue-50 hover:bg-brand-blue-100 px-3.5 py-2 rounded-xl border border-brand-blue-100/50 transition-colors">
+                <span>Apply Online</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+            </div>
+                      </div>
+            <!-- Toggle Details Button -->
+            <button class="toggle-details-btn mt-4 w-full flex items-center justify-center space-x-1 py-2.5 text-xs font-bold text-brand-blue-800 dark:text-emerald-400 bg-slate-50 dark:bg-slate-800/40 rounded-xl hover:bg-brand-blue-100/50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+              <span data-key="btn-view-details">View Details</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transform transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+</div>
+
+          <!-- New Scheme Card 8: Jharkhand Rajya Fasal Rahat Yojana (JRFRY) --><div class="bg-white dark:bg-slate-900/60 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm border border-slate-200/80 hover:shadow-md transition-shadow relative overflow-hidden dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" data-state="Jharkhand" data-income="0-100000" data-occupation="agriculture" data-min-age="18" data-max-age="120">
+            <div class="flex items-start justify-between mb-4">
+              <div class="flex items-center space-x-3">
+                <div class="p-2.5 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 rounded-2xl">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                  </svg>
+                </div>
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 px-2.5 py-0.5 rounded-full" data-key="badge-crop">Crop Compensation</span>
+                  <h3 class="text-xl font-extrabold text-slate-800 dark:text-slate-100 mt-1" data-key="jrfry-title">Jharkhand Rajya Fasal Rahat Yojana (JRFRY)</h3>
+                </div>
+              </div>
+              <span class="text-lg font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 px-3 py-1 rounded-2xl border border-emerald-100 dark:border-emerald-900/50">&#8377; 4,000 / Acre</span>
+            </div>
+            <!-- Collapsible Details Wrap -->
+            <div class="scheme-details hidden transition-all duration-300">
+
+            <p class="text-slate-500 dark:text-slate-400 mb-5 font-medium text-sm" data-key="jrfry-desc">Direct compensation of ₹3,000 to ₹4,000 per acre in the event of crop loss due to drought, unseasonal rain, or pest incursions. Zero premium required.</p>
+
+            <hr class="border-slate-100 dark:border-slate-800 mb-4">
+
+            <!-- 3-Step Actionable Tracker -->
+            <div class="space-y-3">
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 dark:bg-slate-800 border-2 border-brand-blue-500 dark:border-emerald-500 text-brand-blue-800 dark:text-emerald-400 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">1</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-200" data-key="jrfry-step1-t">Land Portal Registration</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-key="jrfry-step1-d">Register land plots and upload LPC or land revenue receipt on the JRFRY portal.</p>
+                </div>
+              </div>
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 dark:bg-slate-800 border-2 border-brand-blue-500 dark:border-emerald-500 text-brand-blue-800 dark:text-emerald-400 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">2</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-200" data-key="jrfry-step2-t">Sowing Certificate</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-key="jrfry-step2-d">Submit crop sowing certificate signed by ward member or local authorities.</p>
+                </div>
+              </div>
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 dark:bg-slate-800 border-2 border-brand-blue-500 dark:border-emerald-500 text-brand-blue-800 dark:text-emerald-400 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">3</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-200" data-key="jrfry-step3-t">Claim Crop Loss</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-key="jrfry-step3-d">Apply for crop compensation during active crop loss claim windows at CSC center.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Apply Online Button / Official Portal Link -->
+            <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-400 dark:text-slate-500">Official Portal</span>
+              <a href="https://jrfry.jharkhand.gov.in" target="_blank" rel="noopener" class="inline-flex items-center space-x-1.5 text-xs font-extrabold text-brand-blue-800 hover:text-brand-blue-900 bg-brand-blue-50 hover:bg-brand-blue-100 px-3.5 py-2 rounded-xl border border-brand-blue-100/50 transition-colors">
+                <span>Apply Online</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+            </div>
+                      </div>
+            <!-- Toggle Details Button -->
+            <button class="toggle-details-btn mt-4 w-full flex items-center justify-center space-x-1 py-2.5 text-xs font-bold text-brand-blue-800 dark:text-emerald-400 bg-slate-50 dark:bg-slate-800/40 rounded-xl hover:bg-brand-blue-100/50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+              <span data-key="btn-view-details">View Details</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transform transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+</div>
+
+          <!-- New Scheme Card 9: Mukhyamantri Rozgar Srijan Yojana (CMRSY) --><div class="bg-white dark:bg-slate-900/60 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm border border-slate-200/80 hover:shadow-md transition-shadow relative overflow-hidden dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" data-state="Jharkhand" data-income="0-100000" data-occupation="unemployed" data-min-age="18" data-max-age="45">
+            <div class="flex items-start justify-between mb-4">
+              <div class="flex items-center space-x-3">
+                <div class="p-2.5 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 rounded-2xl">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 px-2.5 py-0.5 rounded-full" data-key="badge-business">Self-Employment Credit</span>
+                  <h3 class="text-xl font-extrabold text-slate-800 dark:text-slate-100 mt-1" data-key="cmrsy-title">Mukhyamantri Rozgar Srijan Yojana (CMRSY)</h3>
+                </div>
+              </div>
+              <span class="text-lg font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 px-3 py-1 rounded-2xl border border-emerald-100 dark:border-emerald-900/50">&#8377; 25 Lakhs Max</span>
+            </div>
+            <!-- Collapsible Details Wrap -->
+            <div class="scheme-details hidden transition-all duration-300">
+
+            <p class="text-slate-500 dark:text-slate-400 mb-5 font-medium text-sm" data-key="cmrsy-desc">Subsidized capital loans up to ₹25 Lakhs with 40% government subsidy (capped at ₹5 Lakhs) for youth entering micro-enterprises, retail, or service sectors.</p>
+
+            <hr class="border-slate-100 dark:border-slate-800 mb-4">
+
+            <!-- 3-Step Actionable Tracker -->
+            <div class="space-y-3">
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 dark:bg-slate-800 border-2 border-brand-blue-500 dark:border-emerald-500 text-brand-blue-800 dark:text-emerald-400 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">1</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-200" data-key="cmrsy-step1-t">Prepare Project Report</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-key="cmrsy-step1-d">Create a Detailed Project Report (DPR) detailing business plan and budget.</p>
+                </div>
+              </div>
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 dark:bg-slate-800 border-2 border-brand-blue-500 dark:border-emerald-500 text-brand-blue-800 dark:text-emerald-400 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">2</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-200" data-key="cmrsy-step2-t">Submit Application</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-key="cmrsy-step2-d">Apply online via CMRSY portal or physically to District Welfare Officer.</p>
+                </div>
+              </div>
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 dark:bg-slate-800 border-2 border-brand-blue-500 dark:border-emerald-500 text-brand-blue-800 dark:text-emerald-400 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">3</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-200" data-key="cmrsy-step3-t">Subsidy & Loan Sanction</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-key="cmrsy-step3-d">Get approval from Scheduled Tribe/Caste Development Corporation to release subsidy and credit.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Apply Online Button / Official Portal Link -->
+            <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-400 dark:text-slate-500">Official Portal</span>
+              <a href="https://cmrsy.jharkhand.gov.in" target="_blank" rel="noopener" class="inline-flex items-center space-x-1.5 text-xs font-extrabold text-brand-blue-800 hover:text-brand-blue-900 bg-brand-blue-50 hover:bg-brand-blue-100 px-3.5 py-2 rounded-xl border border-brand-blue-100/50 transition-colors">
+                <span>Apply Online</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+            </div>
+                      </div>
+            <!-- Toggle Details Button -->
+            <button class="toggle-details-btn mt-4 w-full flex items-center justify-center space-x-1 py-2.5 text-xs font-bold text-brand-blue-800 dark:text-emerald-400 bg-slate-50 dark:bg-slate-800/40 rounded-xl hover:bg-brand-blue-100/50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+              <span data-key="btn-view-details">View Details</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transform transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+</div>
+
+          <!-- New Scheme Card 10: Jharkhand Sarvajan Pension Yojana --><div class="bg-white dark:bg-slate-900/60 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm border border-slate-200/80 hover:shadow-md transition-shadow relative overflow-hidden dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" data-state="Jharkhand" data-income="0-100000" data-occupation="elderly" data-min-age="50" data-max-age="120">
+            <div class="flex items-start justify-between mb-4">
+              <div class="flex items-center space-x-3">
+                <div class="p-2.5 bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 rounded-2xl">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                  </svg>
+                </div>
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/30 px-2.5 py-0.5 rounded-full" data-key="badge-pension-state">Universal Pension</span>
+                  <h3 class="text-xl font-extrabold text-slate-800 dark:text-slate-100 mt-1" data-key="pension-title">Jharkhand Sarvajan Pension Yojana</h3>
+                </div>
+              </div>
+              <span class="text-lg font-bold text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/30 px-3 py-1 rounded-2xl border border-blue-100 dark:border-blue-900/50">&#8377; 1,000 / Mo</span>
+            </div>
+            <!-- Collapsible Details Wrap -->
+            <div class="scheme-details hidden transition-all duration-300">
+
+            <p class="text-slate-500 dark:text-slate-400 mb-5 font-medium text-sm" data-key="pension-desc">Universal pension of ₹1,000 per month for senior citizens, widows, destitute women, and disabled individuals, shifting from narrow BPL list restrictions.</p>
+
+            <hr class="border-slate-100 dark:border-slate-800 mb-4">
+
+            <!-- 3-Step Actionable Tracker -->
+            <div class="space-y-3">
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 dark:bg-slate-800 border-2 border-brand-blue-500 dark:border-emerald-500 text-brand-blue-800 dark:text-emerald-400 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">1</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-200" data-key="pension-step1-t">Submit Demographics</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-key="pension-step1-d">Submit age and category proof at BDO, Circle Office, or Aapke Dwar camp.</p>
+                </div>
+              </div>
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 dark:bg-slate-800 border-2 border-brand-blue-500 dark:border-emerald-500 text-brand-blue-800 dark:text-emerald-400 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">2</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-200" data-key="pension-step2-t">Eligibility Verification</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-key="pension-step2-d">BDO/Panchayat verifies status (ST/SC aged 50+, others aged 60+, widows 18+, PwD >40%).</p>
+                </div>
+              </div>
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 dark:bg-slate-800 border-2 border-brand-blue-500 dark:border-emerald-500 text-brand-blue-800 dark:text-emerald-400 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">3</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-200" data-key="pension-step3-t">Universal DBT Credit</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-key="pension-step3-d">Benefit of ₹1,000 credited monthly directly via Aadhaar/DBT mapping during first week.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Apply Online Button / Official Portal Link -->
+            <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-400 dark:text-slate-500">Official Portal</span>
+              <a href="https://pension.jharkhand.gov.in" target="_blank" rel="noopener" class="inline-flex items-center space-x-1.5 text-xs font-extrabold text-brand-blue-800 hover:text-brand-blue-900 bg-brand-blue-50 hover:bg-brand-blue-100 px-3.5 py-2 rounded-xl border border-brand-blue-100/50 transition-colors">
+                <span>Apply Online</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+            </div>
+                      </div>
+            <!-- Toggle Details Button -->
+            <button class="toggle-details-btn mt-4 w-full flex items-center justify-center space-x-1 py-2.5 text-xs font-bold text-brand-blue-800 dark:text-emerald-400 bg-slate-50 dark:bg-slate-800/40 rounded-xl hover:bg-brand-blue-100/50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+              <span data-key="btn-view-details">View Details</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transform transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+</div>
+
+          <!-- New Scheme Card 11: e-Kalyan Post-Matric Scholarship --><div class="bg-white dark:bg-slate-900/60 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm border border-slate-200/80 hover:shadow-md transition-shadow relative overflow-hidden dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" data-state="Jharkhand" data-income="0-100000" data-occupation="unemployed" data-min-age="15" data-max-age="30">
+            <div class="flex items-start justify-between mb-4">
+              <div class="flex items-center space-x-3">
+                <div class="p-2.5 bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 rounded-2xl">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                  </svg>
+                </div>
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/30 px-2.5 py-0.5 rounded-full" data-key="badge-scholarship">Post-Matric Scholarship</span>
+                  <h3 class="text-xl font-extrabold text-slate-800 dark:text-slate-100 mt-1" data-key="ekalyan-title">e-Kalyan Post-Matric Scholarship</h3>
+                </div>
+              </div>
+              <span class="text-lg font-bold text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/30 px-3 py-1 rounded-2xl border border-blue-100 dark:border-blue-900/50">Full Fees</span>
+            </div>
+
+            <p class="text-slate-500 mb-5 font-medium text-sm" data-key="ekalyan-desc">Academic scholarship providing complete institutional fee coverage and monthly maintenance allowance for post-matric courses to OBC, SC, and ST students.</p>
+
+            <hr class="border-slate-100 mb-4">
+
+            <!-- 3-Step Actionable Tracker -->
+            <div class="space-y-3">
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 border-2 border-brand-blue-500 text-brand-blue-800 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">1</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800" data-key="ekalyan-step1-t">Get Bonafide Certificate</p>
+                  <p class="text-xs text-slate-500 font-medium" data-key="ekalyan-step1-d">Obtain bonafide certificate and fee structure from registered college/institution.</p>
+                </div>
+              </div>
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 border-2 border-brand-blue-500 text-brand-blue-800 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">2</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800" data-key="ekalyan-step2-t">Online Registration</p>
+                  <p class="text-xs text-slate-500 font-medium" data-key="ekalyan-step2-d">Submit details and upload caste, income (≤₹2.5L), and marksheets on e-Kalyan portal.</p>
+                </div>
+              </div>
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 border-2 border-brand-blue-500 text-brand-blue-800 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">3</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800" data-key="ekalyan-step3-t">Verify & Disburse</p>
+                  <p class="text-xs text-slate-500 font-medium" data-key="ekalyan-step3-d">College verification followed by DWO approval and direct bank account transfer.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Apply Online Button / Official Portal Link -->
+            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-400">Official Portal</span>
+              <a href="https://ekalyan.cgg.gov.in" target="_blank" rel="noopener" class="inline-flex items-center space-x-1.5 text-xs font-extrabold text-brand-blue-800 hover:text-brand-blue-900 bg-brand-blue-50 hover:bg-brand-blue-100 px-3.5 py-2 rounded-xl border border-brand-blue-100/50 transition-colors">
+                <span>Apply Online</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <!-- New Scheme Card 12: Marang Gomke Overseas Scholarship (MGMS) --><div class="bg-white dark:bg-slate-900/60 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm border border-slate-200/80 hover:shadow-md transition-shadow relative overflow-hidden dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" data-state="Jharkhand" data-income="All" data-occupation="unemployed" data-min-age="18" data-max-age="35">
+            <div class="flex items-start justify-between mb-4">
+              <div class="flex items-center space-x-3">
+                <div class="p-2.5 bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 rounded-2xl">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+                  </svg>
+                </div>
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/30 px-2.5 py-0.5 rounded-full" data-key="badge-overseas">Overseas Academic Aid</span>
+                  <h3 class="text-xl font-extrabold text-slate-800 dark:text-slate-100 mt-1" data-key="mgms-title">Marang Gomke Overseas Scholarship</h3>
+                </div>
+              </div>
+              <span class="text-lg font-bold text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/30 px-3 py-1 rounded-2xl border border-blue-100 dark:border-blue-900/50">100% Funded</span>
+            </div>
+
+            <p class="text-slate-500 mb-5 font-medium text-sm" data-key="mgms-desc">100% scholarship covering tuition, living expenses, visa, health insurance, and air travel for ST students pursuing postgraduate studies in selected UK and Ireland universities.</p>
+
+            <hr class="border-slate-100 mb-4">
+
+            <!-- 3-Step Actionable Tracker -->
+            <div class="space-y-3">
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 border-2 border-brand-blue-500 text-brand-blue-800 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">1</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800" data-key="mgms-step1-t">Secure Admission Offer</p>
+                  <p class="text-xs text-slate-500 font-medium" data-key="mgms-step1-d">Secure a verified admission offer from listed high-ranking universities in UK or Ireland.</p>
+                </div>
+              </div>
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 border-2 border-brand-blue-500 text-brand-blue-800 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">2</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800" data-key="mgms-step2-t">Application Submission</p>
+                  <p class="text-xs text-slate-500 font-medium" data-key="mgms-step2-d">Submit scholarship application on MGMS portal with academic credentials and caste certificate.</p>
+                </div>
+              </div>
+              <div class="flex items-start space-x-3.5">
+                <span class="flex-shrink-0 w-7 h-7 bg-brand-blue-50 border-2 border-brand-blue-500 text-brand-blue-800 rounded-full flex items-center justify-center font-extrabold text-sm shadow-sm">3</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800" data-key="mgms-step3-t">Committee Selection</p>
+                  <p class="text-xs text-slate-500 font-medium" data-key="mgms-step3-d">High-level selection committee interviews and approves candidates for full overseas funding.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Apply Online Button / Official Portal Link -->
+            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-400">Official Portal</span>
+              <a href="https://mgms.gov.in" target="_blank" rel="noopener" class="inline-flex items-center space-x-1.5 text-xs font-extrabold text-brand-blue-800 hover:text-brand-blue-900 bg-brand-blue-50 hover:bg-brand-blue-100 px-3.5 py-2 rounded-xl border border-brand-blue-100/50 transition-colors">
+                <span>Apply Online</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </div>
+
+    <!-- Column 3: Demographics Stepper Profile & Anonymous Redressal panels (Desktop side panels) -->
+    <div class="space-y-6">
+
+      <!-- Section: Demographics Panel -->
+      <section id="section-profile-panel" class="bg-white dark:bg-slate-900/60 rounded-3xl p-6 shadow-sm border border-slate-200/80 dark:border-slate-800/80">
+        <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100 flex items-center space-x-2.5 mb-5" id="profile-section-title">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-brand-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+          <span data-key="profile-title">My Demographics</span>
+        </h2>
+        
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-5 font-medium leading-relaxed" data-key="profile-subtitle">Set your information to filter schemes automatically. Profile details are stored strictly on your device.</p>
+
+        <!-- Profile Form Inputs -->
+        <form id="profile-filters" class="space-y-4">
+          <div>
+            <label for="profile-state" class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5" data-key="label-state">Select State / District</label>
+            <select id="profile-state" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-semibold py-3 px-4 rounded-2xl focus:ring-4 focus:ring-brand-blue-100 transition-all cursor-pointer">
+              <option value="All" data-key="opt-all-states">All India Schemes</option>
+              <option value="Jharkhand" selected>Jharkhand (झारखंड)</option>
+              <option value="Bihar">Bihar (बिहार)</option>
+              <option value="Uttar Pradesh">Uttar Pradesh (उत्तर प्रदेश)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="profile-income" class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5" data-key="label-income">Annual Household Income</label>
+            <select id="profile-income" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-semibold py-3 px-4 rounded-2xl focus:ring-4 focus:ring-brand-blue-100 transition-all cursor-pointer">
+              <option value="All" data-key="opt-all-income">No Limit</option>
+              <option value="0-100000" selected data-key="opt-low-income">Under &#8377; 1 Lakh</option>
+              <option value="100000-300000" data-key="opt-mid-income">&#8377; 1 Lakh to &#8377; 3 Lakhs</option>
+              <option value="300000+" data-key="opt-high-income">Above &#8377; 3 Lakhs</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="profile-occupation" class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5" data-key="label-occupation">Occupation / Category</label>
+            <select id="profile-occupation" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-semibold py-3 px-4 rounded-2xl focus:ring-4 focus:ring-brand-blue-100 transition-all cursor-pointer">
+              <option value="All" data-key="opt-all-jobs">Any Category</option>
+              <option value="agriculture" selected data-key="opt-job-farm">Farmer / Agriculture</option>
+              <option value="laborer" data-key="opt-job-labor">Daily Wage Laborer</option>
+              <option value="elderly" data-key="opt-job-elder">Senior Citizen (60+)</option>
+              <option value="unemployed" data-key="opt-job-youth">Unemployed Youth</option>
+              <option value="female" data-key="opt-job-female">Women / Female (महिला)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="profile-age" class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5" data-key="label-age">Age (in Years)</label>
+            <input type="number" id="profile-age" min="1" max="120" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-semibold py-3 px-4 rounded-2xl focus:ring-4 focus:ring-brand-blue-100 dark:focus:ring-emerald-500/50 transition-all" placeholder="Enter age" data-key="profile-age-placeholder">
+          </div>
+
+          <div class="pt-2 flex items-center space-x-3">
+            <button type="button" id="profile-reset" class="flex-1 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold py-3 rounded-2xl border border-slate-200 dark:border-slate-700 transition-all cursor-pointer text-sm" data-key="btn-reset">
+              Reset Filters
+            </button>
+            <button type="button" id="profile-apply" class="flex-1 bg-brand-blue-900 hover:bg-brand-blue-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white font-bold py-3 rounded-2xl transition-all cursor-pointer text-sm shadow-md" data-key="btn-apply">
+              Apply Filter
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Section: Anonymous Anti-Corruption Panel -->
+      <section id="section-complaint-panel" class="bg-white dark:bg-slate-900/60 rounded-3xl p-6 shadow-sm border border-slate-200/80 dark:border-slate-800/80">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100 flex items-center space-x-2.5" id="complaint-section-title">
+            <svg id="shield-icon" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+            <span data-key="complaint-title">Complaint Portal</span>
+          </h2>
+          <!-- Anonymity Active Green Shield Tag -->
+          <span class="flex items-center space-x-1 bg-emerald-50 text-emerald-700 text-xs px-2.5 py-1 rounded-full font-bold border border-emerald-100 shadow-sm">
+            <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-ping-slow inline-block"></span>
+            <span data-key="complaint-shield-tag">Anonymity Active</span>
+          </span>
+        </div>
+
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-5 font-medium leading-relaxed" data-key="complaint-subtitle">Report scheme delays, bribe demands, or corrupt officials anonymously without revealing your identity.</p>
+
+        <!-- Complaint Form -->
+        <form id="complaint-form" class="space-y-4">
+          <div>
+            <label for="complaint-text" class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5" data-key="label-complaint-desc">Describe Grievance (Voice or Write)</label>
+            <textarea id="complaint-text" rows="3" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-semibold py-2.5 px-3.5 rounded-2xl focus:ring-4 focus:ring-brand-blue-100 transition-all placeholder-slate-400 dark:placeholder-slate-500 text-sm" placeholder="Describe the delay or bribe issue..." data-key="complaint-placeholder"></textarea>
+          </div>
+
+          <!-- Mobile Friendly File Upload Box -->
+          <div>
+            <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5" data-key="label-attachment">Attach Evidence (Document/Photo/Voice)</label>
+            <div id="file-drop-area" class="border-2 border-dashed border-slate-200 dark:border-slate-700 hover:border-brand-blue-500 dark:hover:border-emerald-500 rounded-2xl p-4 text-center cursor-pointer transition-colors bg-slate-50 dark:bg-slate-800/30">
+              <input type="file" id="file-upload" class="hidden" accept="image/*,video/*,audio/*,.pdf">
+              <div class="flex flex-col items-center space-y-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span class="text-xs font-bold text-slate-600 dark:text-slate-300" id="file-upload-prompt" data-key="upload-prompt">Tap to Capture Photo or Voice Note</span>
+                <span class="text-[10px] text-slate-400 dark:text-slate-500 font-medium" data-key="upload-limits">Max file size: 10MB</span>
+              </div>
+            </div>
+            <!-- File Attached Badge -->
+            <div id="attached-file-badge" class="hidden mt-2 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-400 text-xs px-3 py-2 rounded-xl flex items-center justify-between border border-emerald-100 dark:border-emerald-900/50">
+              <span class="font-bold truncate" id="attached-file-name">evidence_photo.jpg</span>
+              <button type="button" id="remove-file-btn" class="text-emerald-700 font-extrabold hover:text-emerald-900 cursor-pointer">×</button>
+            </div>
+          </div>
+
+          <button type="button" id="complaint-submit" class="w-full bg-brand-blue-900 hover:bg-brand-blue-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white font-bold py-3 rounded-2xl shadow-md transition-all cursor-pointer text-sm" data-key="btn-submit-complaint">
+            File Secure Complaint
+          </button>
+        </form>
+
+        <hr class="border-slate-100 my-5">
+
+        <!-- Case Tracking Panel -->
+        <div class="space-y-3">
+          <h3 class="text-sm font-extrabold text-slate-700 dark:text-slate-300" data-key="tracking-title">Track Case Status</h3>
+          <div class="flex space-x-2">
+            <input type="text" id="tracking-input" class="flex-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-bold py-2.5 px-3.5 rounded-2xl focus:ring-4 focus:ring-brand-blue-100 transition-all placeholder-slate-400 dark:placeholder-slate-500 text-sm" placeholder="Enter Case Number" data-key="tracking-placeholder">
+            <button id="tracking-btn" class="bg-brand-blue-100 dark:bg-slate-850 hover:bg-brand-blue-200 dark:hover:bg-slate-700 text-brand-blue-900 dark:text-emerald-400 font-bold px-4 py-2.5 rounded-2xl border border-brand-blue-200 dark:border-slate-700 transition-all cursor-pointer text-sm" data-key="btn-track">
+              Track
+            </button>
+          </div>
+          
+          <!-- Tracking Status Output Display -->
+          <div id="tracking-status-display" class="hidden bg-slate-50 dark:bg-slate-900/40 rounded-2xl p-4 border border-slate-100 dark:border-slate-800 text-left transition-all duration-300">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide" id="tracking-case-id-lbl">Case ID: #GRM-20412</span>
+              <span class="text-xs font-bold text-orange-700 bg-orange-50 px-2 py-0.5 rounded border border-orange-100" id="tracking-status-badge">Investigation Active</span>
+            </div>
+            <p class="text-xs font-bold text-slate-800 dark:text-slate-200 mb-3" id="tracking-status-desc">Inquiry officer assigned. Information requested from Panchayat Officer.</p>
+            
+            <!-- Simple Progress Stepper Visualizer -->
+            <div class="relative flex items-center justify-between pt-2">
+              <!-- Line Connector -->
+              <div class="absolute left-1 right-1 top-[13px] h-0.5 bg-slate-200 dark:bg-slate-800 -z-0"></div>
+              <div id="tracking-bar" class="absolute left-1 top-[13px] h-0.5 bg-emerald-500 -z-0" style="width: 50%"></div>
+
+              <!-- Nodes -->
+              <div class="flex flex-col items-center z-10">
+                <span class="w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white shadow-sm"></span>
+                <span class="text-[9px] font-extrabold text-emerald-700 mt-1" data-key="step-filed">Filed</span>
+              </div>
+              <div class="flex flex-col items-center z-10">
+                <span class="w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white shadow-sm"></span>
+                <span class="text-[9px] font-extrabold text-emerald-700 mt-1" data-key="step-review">Review</span>
+              </div>
+              <div class="flex flex-col items-center z-10">
+                <span class="w-3.5 h-3.5 rounded-full bg-slate-300 dark:bg-slate-700 border-2 border-white dark:border-slate-900 shadow-sm" id="node-resolve"></span>
+                <span class="text-[9px] font-bold text-slate-500 dark:text-slate-400 mt-1" id="lbl-resolve" data-key="step-resolved">Resolved</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </div>
+
+  </main>
+
+  <!-- Authentication Modal (Phone OTP) -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm transition-opacity duration-300">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl max-w-md w-full relative overflow-hidden transition-all transform scale-100">
+      
+      <!-- Top banner / Accent -->
+      <div class="absolute -right-8 -top-8 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl"></div>
+      <div class="absolute -left-8 -bottom-8 w-24 h-24 bg-brand-blue-500/10 rounded-full blur-2xl"></div>
+
+      <!-- Close Button -->
+      <button id="auth-close-btn" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 font-extrabold text-xl focus:outline-none cursor-pointer">×</button>
+
+      <!-- Step 1: Input Phone Number -->
+      <div id="auth-step-phone" class="space-y-4">
+        <div class="flex items-center space-x-2.5 mb-2">
+          <div class="p-2 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 rounded-xl">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100" data-key="auth-modal-title">Sign In to GraminAI</h2>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium leading-relaxed" data-key="auth-modal-subtitle">Secure verification via OTP. Your personal data is stored locally and anonymously.</p>
+
+        <div>
+          <label for="auth-phone-input" class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5" data-key="auth-label-phone">Mobile Phone Number</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 transform -translate-y-1/2 text-slate-400 font-bold text-sm">+91</span>
+            <input type="tel" id="auth-phone-input" maxlength="10" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-bold py-3 pl-14 pr-4 rounded-2xl focus:ring-4 focus:ring-emerald-500/50 transition-all placeholder-slate-400 dark:placeholder-slate-500 text-sm" placeholder="Enter 10-digit number">
+          </div>
+        </div>
+
+        <button type="button" id="auth-send-otp-btn" class="w-full bg-brand-blue-900 hover:bg-brand-blue-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white font-bold py-3.5 rounded-2xl shadow-md transition-all cursor-pointer text-sm" data-key="auth-btn-send">
+          Send Secure OTP
+        </button>
+      </div>
+
+      <!-- Step 2: Input OTP Verification -->
+      <div id="auth-step-otp" class="hidden space-y-4">
+        <div class="flex items-center space-x-2.5 mb-2">
+          <div class="p-2 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 rounded-xl">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100" data-key="auth-otp-title">Enter Verification Code</h2>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium leading-relaxed" id="auth-otp-sent-msg">Enter the 4-digit code sent to your phone number. Use mock code <b class="text-emerald-500">1234</b>.</p>
+
+        <div>
+          <label for="auth-otp-input" class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5" data-key="auth-label-otp">4-Digit OTP Code</label>
+          <input type="text" id="auth-otp-input" maxlength="4" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-bold py-3 px-4 rounded-2xl tracking-[0.5em] text-center focus:ring-4 focus:ring-emerald-500/50 transition-all placeholder-slate-400 dark:placeholder-slate-500 text-sm" placeholder="••••">
+        </div>
+
+        <button type="button" id="auth-verify-otp-btn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-2xl shadow-md transition-all cursor-pointer text-sm" data-key="auth-btn-verify">
+          Verify and Sign In
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Script setup -->
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
